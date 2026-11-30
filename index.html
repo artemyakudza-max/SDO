@@ -34,17 +34,24 @@
     <!-- Предпросмотр снятого фото -->
     <section class="card preview" id="preview-section" hidden>
       <h2>Фото</h2>
-      <img id="preview-img" alt="Предпросмотр фото">
+      <div class="photo-wrap">
+        <img id="preview-img" alt="Предпросмотр фото">
+        <!-- Слой сканирования: синяя бегущая линия поверх фото, видна только во время распознавания -->
+        <div class="scan-overlay" id="scan-overlay" hidden>
+          <div class="scan-line"></div>
+        </div>
+      </div>
       <button id="btn-retake" class="btn btn-secondary">↺ Другое фото</button>
     </section>
 
     <!-- Шаг 2: распознавание текста -->
     <section class="card recognize" id="recognize-section" hidden>
-      <button id="btn-recognize" class="btn btn-primary">🔍 Распознать текст</button>
-      <div class="progress" id="progress-box" hidden>
-        <div class="progress-bar" id="progress-bar"><div id="progress-fill"></div></div>
-        <p id="progress-text">Подготовка…</p>
-      </div>
+      <button id="btn-recognize" class="btn btn-primary">
+        <span class="btn-spinner" id="btn-spinner" hidden></span>
+        <span id="btn-recognize-label">🔍 Распознать текст</span>
+      </button>
+      <!-- Строка статуса: показывается только при ошибке распознавания -->
+      <p id="progress-text" class="status-text" hidden></p>
     </section>
 
     <!-- Шаг 3: результат -->

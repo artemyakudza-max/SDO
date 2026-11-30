@@ -1,5 +1,5 @@
 // ===== Настройки (можно крутить без правки логики) =====
-const APP_VERSION = 'v0.021'; // версия — поднимаем на +1 при каждом обновлении
+const APP_VERSION = 'v0.022'; // версия — поднимаем на +1 при каждом обновлении
 const MAX_SIDE = 1600; // длинная сторона фото уменьшается до этого размера, px
 
 // AI-распознавание: запрос идёт через наш прокси (Cloudflare Worker),
@@ -18,9 +18,9 @@ const previewImg = document.getElementById('preview-img');
 const btnRetake = document.getElementById('btn-retake');
 const recognizeSection = document.getElementById('recognize-section');
 const btnRecognize = document.getElementById('btn-recognize');
-const progressBox = document.getElementById('progress-box');
-const progressBar = document.getElementById('progress-bar');
-const progressFill = document.getElementById('progress-fill');
+const btnRecognizeLabel = document.getElementById('btn-recognize-label');
+const btnSpinner = document.getElementById('btn-spinner');
+const scanOverlay = document.getElementById('scan-overlay');
 const progressText = document.getElementById('progress-text');
 const resultSection = document.getElementById('result-section');
 const resultText = document.getElementById('result-text');
@@ -87,18 +87,15 @@ btnRecognize.addEventListener('click', () => recognize().catch(showOcrError));
 
 async function recognize() {
   if (!currentCanvas) return;
-  btnRecognize.disabled = true;
-  progressBox.hidden = false;
+  startLoading();
+  progressText.hidden = true; // прячем прошлую ошибку, если была
   resultSection.hidden = true;
-  setProgress(0, 'Подготовка…');
 
   await aiRecognize();
 
-  stopIndeterminate();
-  progressBox.hidden = true;
+  stopLoading();
   resultSection.hidden = false;
   resultSection.scrollIntoView({ behavior: 'smooth' }); // само прокручиваем к тексту
-  btnRecognize.disabled = false;
 }
 
 // AI-распознавание: сайт → наш прокси на Cloudflare → OpenRouter
@@ -106,7 +103,6 @@ async function aiRecognize() {
   if (!AI_PROXY_URL) {
     throw new Error('AI-прокси ещё не настроен: адрес Worker не прописан в app.js');
   }
-  startIndeterminate('Обработка');
   const image = currentCanvas.toDataURL('image/jpeg', 0.9);
   const resp = await fetch(AI_PROXY_URL, {
     method: 'POST',
@@ -130,31 +126,31 @@ async function aiRecognize() {
 
 function showOcrError(err) {
   console.error(err); // подробности — в консоли браузера (F12)
-  stopIndeterminate();
-  progressBox.hidden = false;
-  setProgress(0, 'Ошибка: ' + err.message);
+  stopLoading();
+  progressText.hidden = false;
+  progressText.textContent = 'Ошибка: ' + err.message;
+}
+
+// Состояние «идёт распознавание»: кнопка блокируется, внутри крутится спиннер,
+// поверх фото ползёт линия сканирования
+function startLoading() {
+  btnRecognize.disabled = true;
+  btnRecognize.classList.add('loading');
+  btnSpinner.hidden = false;
+  btnRecognizeLabel.textContent = 'Идёт распознавание…';
+  scanOverlay.hidden = false;
+}
+
+function stopLoading() {
   btnRecognize.disabled = false;
-}
-
-function setProgress(value, text) {
-  progressFill.style.width = Math.round(value * 100) + '%';
-  progressText.textContent = text;
-}
-
-// Полоса «идёт работа»: заполнена целиком и анимирована (когда процентов нет — как у AI)
-function startIndeterminate(text) {
-  progressBar.classList.add('running');
-  progressFill.style.width = '100%';
-  progressText.textContent = text;
-}
-
-function stopIndeterminate() {
-  progressBar.classList.remove('running');
-  progressFill.style.width = '0';
+  btnRecognize.classList.remove('loading');
+  btnSpinner.hidden = true;
+  btnRecognizeLabel.textContent = '🔍 Распознать текст';
+  scanOverlay.hidden = true;
 }
 
 function hideResult() {
   resultSection.hidden = true;
   resultText.value = '';
-  progressBox.hidden = true;
+  progressText.hidden = true;
 }

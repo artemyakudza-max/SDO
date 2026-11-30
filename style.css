@@ -147,27 +147,10 @@ h1 {
   color: rgba(255, 255, 255, 0.88);
 }
 
-/* Бегущая линия сканирования внутри рамки */
-.subtitle::after {
-  content: "";
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  top: 6px;
-  height: 2px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, transparent, rgba(35, 170, 253, 0.95), transparent);
-  box-shadow: 0 0 14px rgba(35, 170, 253, 0.9);
-  animation: scan 3.2s ease-in-out infinite alternate;
-}
-
+/* Движение линии сканирования сверху вниз (сейчас используется на фото) */
 @keyframes scan {
   from { top: 6px; }
   to   { top: calc(100% - 8px); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .subtitle::after { animation: none; opacity: 0.35; }
 }
 
 .version {
@@ -255,7 +238,15 @@ main {
 /* ===== Фото и превью ===== */
 .capture { display: flex; flex-direction: column; gap: 12px; }
 
-.preview img {
+/* Обёртка подгоняется по размеру фото, чтобы слой сканирования ложился ровно на снимок */
+.photo-wrap {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.photo-wrap img {
   display: block;
   width: auto;
   max-width: 100%;
@@ -263,11 +254,36 @@ main {
      svh — экран при видимых панелях браузера, поэтому под кнопку снизу всегда остаётся место */
   max-height: 35vh;
   max-height: 35svh;
-  margin: 0 auto;
   border-radius: 12px;
   border: 1px solid var(--border);
 }
 .preview .btn { margin-top: 10px; }
+
+/* Слой сканирования поверх фото: лёгкая синяя дымка + бегущая линия, как в сканере */
+.scan-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  pointer-events: none;
+  background: rgba(35, 170, 253, 0.10);
+}
+
+.scan-line {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(35, 170, 253, 0.95), transparent);
+  box-shadow: 0 0 14px rgba(35, 170, 253, 0.9);
+  animation: scan 2.4s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* без анимаций оставляем только дымку — намёк на обработку без движения */
+  .scan-line { display: none; }
+}
 
 /* ===== Формы ===== */
 .result textarea:focus {
@@ -275,47 +291,40 @@ main {
   border-color: var(--vtb-blue);
 }
 
-/* ===== Прогресс ===== */
-.progress { margin-top: 14px; }
-
-.progress-bar {
-  height: 10px;
-  border-radius: 999px;
-  background: #E4EBF6;
-  overflow: hidden;
+/* ===== Кнопка распознавания: состояние «идёт работа» ===== */
+/* Паттерн по NN/g и Material Design 3: кнопка блокируется,
+   внутри слева от надписи крутится спиннер, надпись меняется */
+#btn-recognize {
+  display: flex;            /* спиннер и надпись в одну строку по центру */
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 }
 
-#progress-fill {
-  height: 100%;
-  width: 0;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--vtb-cyan), var(--vtb-blue), var(--vtb-cyan));
-  background-size: 200% 100%;
-  animation: flow 1.2s linear infinite;
-  transition: width 0.2s;
+/* Кнопку почти не приглушаем — спиннер и надпись должны быть хорошо видны */
+#btn-recognize:disabled {
+  opacity: 0.85;
 }
 
-/* Режим «идёт работа» (когда процентов нет — например, AI думает):
-   полоса заполнена целиком, а сегмент плавно пробегает дорожку */
-.progress-bar.running #progress-fill {
-  width: 100%;
-  animation: indeterminate 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+.btn-spinner {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  animation: spin 0.9s linear infinite;
 }
 
-@keyframes indeterminate {
-  0%   { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
-@keyframes flow {
-  from { background-position: 0 0; }
-  to   { background-position: -200% 0; }
-}
-
-#progress-text {
-  margin: 8px 0 0;
+/* ===== Строка статуса (показывается при ошибке распознавания) ===== */
+.status-text {
+  margin: 12px 0 0;
   font-size: 13px;
-  color: var(--muted);
+  color: #B00020; /* ошибку видно сразу */
 }
 
 /* ===== Результат ===== */
