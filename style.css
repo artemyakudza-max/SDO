@@ -27,40 +27,124 @@ body {
 
 /* ===== Шапка ===== */
 header {
-  padding: 18px 20px 32px;
+  position: relative;
+  overflow: hidden;
+  padding: 30px 24px 44px;
   text-align: center;
   color: #fff;
-  background: linear-gradient(135deg, var(--vtb-cyan) 0%, var(--vtb-blue) 60%, var(--vtb-navy) 100%);
+  /* световое пятно сверху + фирменный градиент */
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 50%),
+    linear-gradient(160deg, #0A6CFF 0%, var(--vtb-blue) 48%, var(--vtb-navy) 100%);
   /* фирменный скос: нижняя грань под наклоном, как линии в знаке ВТБ */
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), 0 100%);
 }
 
+/* Мягкие «световые пятна» на фоне — глубина вместо плоского цвета */
+header::before,
+header::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  pointer-events: none;
+}
+header::before {
+  width: 340px;
+  height: 340px;
+  top: -160px;
+  left: -100px;
+  background: rgba(35, 170, 253, 0.50);
+  animation: drift 10s ease-in-out infinite alternate;
+}
+header::after {
+  width: 280px;
+  height: 280px;
+  right: -90px;
+  bottom: -120px;
+  background: rgba(0, 225, 255, 0.30);
+  animation: drift 13s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes drift {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(26px, 18px) scale(1.15); }
+}
+
+/* Уважаем системную настройку «меньше анимации» */
+@media (prefers-reduced-motion: reduce) {
+  header::before,
+  header::after { animation: none; }
+}
+
+.header-inner {
+  position: relative; /* контент поверх световых пятен */
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Логотип в «стеклянной» плашке — как иконка приложения */
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 22px;
+  margin-bottom: 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 10px 28px rgba(0, 25, 70, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
 .vtb-logo {
-  height: 52px; /* у PNG есть прозрачные поля сверху и снизу, поэтому внешне знак меньше */
+  height: 44px; /* у PNG есть прозрачные поля со свечением, поэтому внешне знак меньше */
   width: auto;
-  margin-bottom: 6px;
+  display: block;
 }
 
 h1 {
-  margin: 0 0 4px;
-  font-size: 21px;
-  line-height: 1.2;
+  margin: 0;
+  font-size: clamp(26px, 7vw, 34px);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: #fff;
+}
+
+/* Лёгкий «блик» на заголовке там, где поддерживается */
+@supports (-webkit-background-clip: text) {
+  h1 {
+    background: linear-gradient(180deg, #FFFFFF 30%, #A9D5FF 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
 }
 
 .subtitle {
-  margin: 0;
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.85);
+  margin: 8px 0 0;
+  max-width: 36ch;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.78);
 }
 
 .version {
   display: inline-block;
-  margin: 10px 0 0;
-  padding: 3px 10px;
+  margin: 16px 0 0;
+  padding: 4px 12px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   font-size: 11px;
   font-family: monospace;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.85);
 }
 
 /* ===== Контент ===== */
