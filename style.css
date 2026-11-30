@@ -339,6 +339,243 @@ main {
   resize: vertical;
 }
 
+/* ===== Всплывающее окно: регистрационная карточка =====
+   Нативный <dialog>: на компьютере — окно по центру,
+   на телефоне — «нижний лист» во всю ширину. */
+.card-dialog {
+  width: min(520px, calc(100% - 32px));
+  max-height: min(88dvh, 820px);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 24px 60px rgba(2, 16, 44, 0.35);
+  overflow: hidden;
+}
+
+/* Тёмный фон вокруг окна */
+.card-dialog::backdrop {
+  background: rgba(2, 16, 44, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+/* Появление окна: лёгкий подъём */
+.card-dialog[open] { animation: dialog-in 0.22s ease-out; }
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Внутренняя раскладка: шапка и подвал закреплены, поля прокручиваются */
+.card-dialog form {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+
+.dialog-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px 12px;
+  background: linear-gradient(135deg, var(--vtb-blue), var(--vtb-navy));
+  color: #fff;
+}
+
+.dialog-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.dialog-x {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+.dialog-x:active { background: rgba(255, 255, 255, 0.28); }
+
+.dialog-body {
+  flex: 1 1 auto;
+  min-height: 0; /* без этого flex-блок не даёт внутренний скролл */
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dialog-hint {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ===== Поля карточки ===== */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Красная звёздочка обязательного поля */
+.req { color: #D64550; }
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: #FBFCFE;
+  color: var(--text);
+  font-size: 15px;
+  font-family: inherit;
+  line-height: 1.45;
+}
+
+.field textarea { resize: vertical; }
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--vtb-blue);
+  box-shadow: 0 0 0 3px rgba(0, 76, 188, 0.12);
+}
+
+/* Место регистрации — всегда ВТБ, править нельзя */
+#f-place {
+  background: #EEF3FB;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* Поле «требует проверки» (от ИИ или при валидации): красная рамка + подпись */
+.field.needs-review input,
+.field.needs-review select,
+.field.needs-review textarea {
+  border-color: #E5484D;
+  background: #FFF6F6;
+}
+.field.needs-review label::after {
+  content: "⚠ проверить";
+  margin-left: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #D64550;
+}
+
+/* Переключатель «Организация / ч/л» */
+.seg {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #EEF3FB;
+}
+.seg-opt { flex: 1; }
+.seg-opt input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.seg-opt span {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 9px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.seg-opt input:checked + span {
+  background: #fff;
+  color: var(--vtb-blue);
+  box-shadow: 0 1px 4px rgba(0, 44, 126, 0.15);
+}
+
+/* Ошибка валидации в окне */
+.card-error {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #B00020;
+}
+
+/* Подвал окна: кнопки всегда на виду */
+.dialog-foot {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 10px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border);
+  background: #fff;
+}
+
+/* Кнопка «Заполнить карточку»: спиннер и надпись в одну строку */
+.btn-fill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+/* Подтверждение после успешной регистрации */
+.card-done {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #BFE5CC;
+  border-radius: 12px;
+  background: #EAF7EF;
+  color: #1B7A3E;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+/* Телефон: окно прижимается к низу экрана («нижний лист») */
+@media (max-width: 640px) {
+  .card-dialog {
+    width: 100%;
+    max-width: 100%;
+    margin: auto 0 0; /* прижать к низу */
+    border-radius: 20px 20px 0 0;
+    max-height: 92dvh;
+  }
+  .card-dialog[open] { animation: sheet-in 0.25s ease-out; }
+  @keyframes sheet-in {
+    from { transform: translateY(100%); }
+    to   { transform: translateY(0); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-dialog[open] { animation: none; }
+}
+
 /* ===== Компактный режим для невысоких экранов =====
    Шапка и отступы сжимаются, чтобы кнопки умещались на первом экране,
    даже когда сверху и снизу видны панели браузера. */

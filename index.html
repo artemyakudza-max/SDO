@@ -59,9 +59,78 @@
       <h2>Текст</h2>
       <textarea id="result-text" rows="12"
         placeholder="Здесь появится распознанный текст — его можно поправить руками"></textarea>
+      <!-- Повторное заполнение карточки: например, после правки распознанного текста -->
+      <button id="btn-fill-card" class="btn btn-secondary btn-fill">
+        <span class="btn-spinner" id="btn-fill-spinner" hidden></span>
+        <span id="btn-fill-label">📋 Заполнить карточку</span>
+      </button>
+      <!-- Подтверждение после успешной регистрации -->
+      <p id="card-done" class="card-done" hidden>✓ Карточка заполнена и проверена. Отправка в СДО пока не подключена.</p>
     </section>
   </main>
 
+  <!-- Всплывающее окно: регистрационная карточка, заполненная ИИ.
+       Только обязательные поля (registration.md). На телефоне — «нижний лист»,
+       на компьютере — окно по центру. -->
+  <dialog id="card-dialog" class="card-dialog" aria-labelledby="card-title">
+    <form id="card-form" novalidate>
+      <div class="dialog-head">
+        <h2 id="card-title">Регистрационная карточка</h2>
+        <button type="button" id="card-close" class="dialog-x" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="dialog-body">
+        <p class="dialog-hint">Поля заполнены ИИ. Проверьте и поправьте при необходимости — красная рамка означает «требует проверки».</p>
+
+        <div class="field" id="field-place">
+          <label for="f-place">Место регистрации <span class="req">*</span></label>
+          <input type="text" id="f-place" value="ВТБ" readonly>
+        </div>
+
+        <div class="field" id="field-type">
+          <label for="f-type">Вид документа <span class="req">*</span></label>
+          <select id="f-type"></select>
+          <input type="text" id="f-type-other" placeholder="Укажите вид документа" hidden>
+        </div>
+
+        <div class="field" id="field-number">
+          <label for="f-number">Номер документа <span class="req">*</span></label>
+          <input type="text" id="f-number" placeholder="Например: № 12-3/456">
+        </div>
+
+        <div class="field" id="field-date">
+          <label for="f-date">Дата <span class="req">*</span></label>
+          <input type="text" id="f-date" placeholder="ДД.ММ.ГГГГ" inputmode="numeric" maxlength="10">
+        </div>
+
+        <div class="field" id="field-summary">
+          <label for="f-summary">Краткое содержание <span class="req">*</span></label>
+          <textarea id="f-summary" rows="3" placeholder="Одно-два предложения о сути письма"></textarea>
+        </div>
+
+        <div class="field" id="field-corr">
+          <label for="f-corr">Корреспондент <span class="req">*</span></label>
+          <input type="text" id="f-corr" placeholder="Отправитель документа">
+          <div class="seg" role="radiogroup" aria-label="Тип корреспондента">
+            <label class="seg-opt"><input type="radio" name="corr-type" id="corr-org" value="org"><span>Организация</span></label>
+            <label class="seg-opt"><input type="radio" name="corr-type" id="corr-person" value="person"><span>ч/л</span></label>
+          </div>
+        </div>
+
+        <div class="field" id="field-addr">
+          <label for="f-addr">Адресаты <span class="req">*</span></label>
+          <textarea id="f-addr" rows="2" placeholder="Получатели по правилам маршрутизации"></textarea>
+        </div>
+
+        <p id="card-error" class="card-error" hidden></p>
+      </div>
+
+      <div class="dialog-foot">
+        <button type="button" id="card-cancel" class="btn btn-secondary">Отмена</button>
+        <button type="submit" id="card-submit" class="btn btn-primary">Зарегистрировать</button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="app.js"></script>
 </body>
