@@ -1,5 +1,5 @@
 // ===== Настройки (можно крутить без правки логики) =====
-const APP_VERSION = 'v0.015'; // версия — поднимаем на +1 при каждом обновлении
+const APP_VERSION = 'v0.016'; // версия — поднимаем на +1 при каждом обновлении
 const MAX_SIDE = 1600; // длинная сторона фото уменьшается до этого размера, px
 
 // AI-распознавание: запрос идёт через наш прокси (Cloudflare Worker),
@@ -12,6 +12,7 @@ document.getElementById('app-version').textContent = APP_VERSION;
 // ===== Элементы страницы =====
 const inputCamera = document.getElementById('input-camera');
 const inputGallery = document.getElementById('input-gallery');
+const captureSection = document.getElementById('capture-section');
 const previewSection = document.getElementById('preview-section');
 const previewImg = document.getElementById('preview-img');
 const btnRetake = document.getElementById('btn-retake');
@@ -42,6 +43,7 @@ async function handleFile(file) {
     return;
   }
   previewImg.src = currentCanvas.toDataURL('image/jpeg', 0.85);
+  captureSection.hidden = true; // кнопки съёмки прячем — на экране только фото
   previewSection.hidden = false;
   recognizeSection.hidden = false;
   hideResult();
@@ -72,6 +74,7 @@ function fileToCanvas(file) {
 
 btnRetake.addEventListener('click', () => {
   currentCanvas = null;
+  captureSection.hidden = false;
   previewSection.hidden = true;
   recognizeSection.hidden = true;
   hideResult();

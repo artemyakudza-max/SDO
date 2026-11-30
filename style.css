@@ -15,6 +15,9 @@
 
 * { box-sizing: border-box; }
 
+/* Атрибут hidden важнее любых display из классов */
+[hidden] { display: none !important; }
+
 body {
   margin: 0;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -24,50 +27,50 @@ body {
 
 /* ===== Шапка ===== */
 header {
-  padding: 28px 20px 44px;
+  padding: 18px 20px 32px;
   text-align: center;
   color: #fff;
   background: linear-gradient(135deg, var(--vtb-cyan) 0%, var(--vtb-blue) 60%, var(--vtb-navy) 100%);
   /* фирменный скос: нижняя грань под наклоном, как линии в знаке ВТБ */
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), 0 100%);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), 0 100%);
 }
 
 .vtb-logo {
-  height: 76px; /* у PNG есть прозрачные поля сверху и снизу, поэтому внешне знак меньше */
+  height: 52px; /* у PNG есть прозрачные поля сверху и снизу, поэтому внешне знак меньше */
   width: auto;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 h1 {
-  margin: 0 0 6px;
-  font-size: 25px;
+  margin: 0 0 4px;
+  font-size: 21px;
   line-height: 1.2;
 }
 
 .subtitle {
   margin: 0;
-  font-size: 14px;
+  font-size: 12px;
   color: rgba(255, 255, 255, 0.85);
 }
 
 .version {
   display: inline-block;
-  margin: 14px 0 0;
-  padding: 4px 12px;
+  margin: 10px 0 0;
+  padding: 3px 10px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.16);
-  font-size: 12px;
+  font-size: 11px;
   font-family: monospace;
 }
 
 /* ===== Контент ===== */
 main {
   max-width: 520px;
-  margin: -26px auto 0;
-  padding: 0 16px 24px;
+  margin: -20px auto 0;
+  padding: 0 16px 20px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   position: relative;
 }
 
@@ -75,14 +78,14 @@ main {
   background: var(--card);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  padding: 18px 16px;
+  padding: 14px;
 }
 
 .card h2 {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 0 0 14px;
+  margin: 0 0 10px;
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.8px;
@@ -90,24 +93,11 @@ main {
   color: var(--muted);
 }
 
-.step-num {
-  flex: none;
-  width: 24px;
-  height: 24px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, var(--vtb-cyan), var(--vtb-blue));
-  color: #fff;
-  font-size: 13px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
 /* ===== Кнопки ===== */
 .btn {
   display: block;
   width: 100%;
-  padding: 15px 18px;
+  padding: 13px 16px;
   border: none;
   border-radius: 14px;
   font-size: 16px;
@@ -145,20 +135,23 @@ main {
 .capture { display: flex; flex-direction: column; gap: 12px; }
 
 .preview img {
-  width: 100%;
   display: block;
+  width: auto;
+  max-width: 100%;
+  /* ограничиваем высоту фото, чтобы вся страница влезала в экран без прокрутки */
+  max-height: 35vh;
+  max-height: 35dvh;
+  margin: 0 auto;
   border-radius: 12px;
   border: 1px solid var(--border);
 }
-.preview .btn { margin-top: 12px; }
+.preview .btn { margin-top: 10px; }
 
 /* ===== Формы ===== */
 .result textarea:focus {
   outline: none;
   border-color: var(--vtb-blue);
 }
-
-.recognize .btn { margin-top: 4px; }
 
 /* ===== Прогресс ===== */
 .progress { margin-top: 14px; }
