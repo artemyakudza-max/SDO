@@ -391,20 +391,6 @@ main {
   font-weight: 700;
 }
 
-.dialog-x {
-  flex: none;
-  width: 32px;
-  height: 32px;
-  border: none;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
-  font-size: 15px;
-  line-height: 1;
-  cursor: pointer;
-}
-.dialog-x:active { background: rgba(255, 255, 255, 0.28); }
-
 .dialog-body {
   flex: 1 1 auto;
   min-height: 0; /* без этого flex-блок не даёт внутренний скролл */
@@ -516,14 +502,6 @@ main {
   box-shadow: 0 1px 4px rgba(0, 44, 126, 0.15);
 }
 
-/* Ошибка валидации в окне */
-.card-error {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: #B00020;
-}
-
 /* Подвал окна: кнопки всегда на виду */
 .dialog-foot {
   flex: none;
@@ -533,27 +511,6 @@ main {
   padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--border);
   background: #fff;
-}
-
-/* Кнопка «Заполнить карточку»: спиннер и надпись в одну строку */
-.btn-fill {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 10px;
-}
-
-/* Подтверждение после успешной регистрации */
-.card-done {
-  margin: 10px 0 0;
-  padding: 10px 12px;
-  border: 1px solid #BFE5CC;
-  border-radius: 12px;
-  background: #EAF7EF;
-  color: #1B7A3E;
-  font-size: 13.5px;
-  line-height: 1.5;
 }
 
 /* Телефон: окно прижимается к низу экрана («нижний лист») */

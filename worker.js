@@ -1,34 +1,16 @@
 // Cloudflare Worker: прокси между сайтом-сканером и OpenRouter.
-// Задача: спрятать ключ API от посетителей и пересылать запросы в AI.
+// Задача: спрятать ключ API от посетителей и пересылать фото в AI.
 // Ключ лежит в секрете воркера (OPENROUTER_API_KEY) — в коде его нет.
 //
-// Два режима (сайт выбирает полем mode):
-//  - { image }              — распознать текст письма (OCR)
-//  - { mode: 'card', text } — заполнить регистрационную карточку по правилам
-//    из registration.md (7 обязательных полей) и routing.md (маршруты)
+// Один запрос: сайт отправляет фото, ИИ возвращает JSON {text, card} —
+// весь текст письма + заполненная регистрационная карточка по правилам
+// из registration.md (7 обязательных полей) и routing.md (маршруты).
 
 // Пускаем запросы только с нашего сайта на GitHub Pages
 const ALLOWED_ORIGIN = 'https://artemyakudza-max.github.io';
 
 // Модель распознавания на OpenRouter — меняем в одну строчку
 const MODEL = 'google/gemini-2.5-pro';
-
-// ===== Промпт 1: распознавание текста письма =====
-// Русский промпт с чёткими правилами улучшает чтение русского текста (в т.ч. рукописного)
-const PROMPT =
-  'Ты — точный транскрибатор текстов. Извлеки ВЕСЬ текст с изображения ' +
-  'максимально точно, буква в букву, как написано. Текст может быть ' +
-  'рукописным — старайся прочитать каждое слово. Сохрани разбиение на ' +
-  'строки и абзацы. Неразборчивые места помечай как [неразборчиво]. ' +
-  'Отвечай сразу результатом: без рассуждений, без вступлений вроде ' +
-  '«Вот текст» — только сам текст письма, без комментариев и перевода. ' +
-  'Если на фото НЕ письмо и не документ (еда, животное, человек, пейзаж, ' +
-  'предмет, скриншот и т.п.), вместо текста ответь одной шуточной фразой ' +
-  'строго в таком виде: «Чувак, это программа для корреспонденции. ' +
-  'Зачем ты фоткаешь <что на фото, 2–6 слов, нейтрально-смешно>?» ' +
-  'Юмор без переборов, без смайликов и кавычек.';
-
-// ===== Промпт 2: заполнение регистрационной карточки =====
 
 // Виды документа для поля doc_type — должен совпадать со списком DOC_TYPES в app.js
 const DOC_TYPES_LIST =
@@ -124,9 +106,14 @@ const ROUTING_TABLE = `1. Адвокат/адвокатская контора |
 81. Физическое лицо | Заявление/претензия/запрос/обращение | обращение о предоставлении видеозаписи с камер наблюдения | ЦПР Розничного бизнеса + Дедов Ю.Е. | —
 82. Физическое лицо | Заявление/претензия/запрос/обращение | обращение по вопросу мошеннических действий с приложением постановления о возбуждении уголовного дела/признании потерпевшим | ЦПР Розничного бизнеса + Дедов Ю.Е. | —`;
 
-const CARD_PROMPT = `Ты — опытный регистратор входящей корреспонденции Банка ВТБ. Тебе дан распознанный текст письма. Заполни регистрационную карточку строго по правилам ниже.
+// Единый промпт: распознать текст письма И заполнить карточку одним ответом
+const PROMPT = `Ты — точный транскрибатор текстов и опытный регистратор входящей корреспонденции Банка ВТБ.
 
-ОБЩИЕ ПРАВИЛА:
+ШАГ 1 — ТЕКСТ: извлеки ВЕСЬ текст с изображения максимально точно, буква в букву, как написано. Текст может быть рукописным — старайся прочитать каждое слово. Сохрани разбиение на строки и абзацы. Неразборчивые места помечай как [неразборчиво]. Без комментариев и перевода.
+
+ШАГ 2 — КАРТОЧКА: заполни регистрационную карточку по правилам ниже.
+
+ПРАВИЛА КАРТОЧКИ:
 1. Заполняй только поля: doc_type, doc_number, doc_date, summary, correspondent, correspondent_type, addressees. Место регистрации всегда «ВТБ» — его возвращать не нужно.
 2. Используй только сведения, подтверждённые текстом письма. Ничего не выдумывай и не додумывай. Если поле нельзя заполнить уверенно — оставь "" и добавь имя поля в needs_review.
 3. doc_type — выбери ровно ОДИН вид из списка: ${DOC_TYPES_LIST}. Если ни один не подходит, укажи "Другое" и напиши фактический вид в doc_type_other. Не путай вид документа с его содержанием: «Определение» — вид, «о признании гражданина банкротом» — содержание. Для комплекта документов вид определяй по основному документу, ради которого направлен комплект.
@@ -143,8 +130,10 @@ const CARD_PROMPT = `Ты — опытный регистратор входящ
 ТАБЛИЦА МАРШРУТИЗАЦИИ (№ | Корреспондент | Тип документа | Признаки содержания | Основные адресаты | Дополнительные адресаты):
 ${ROUTING_TABLE}
 
-ОТВЕТ: только JSON без markdown-обёртки и пояснений, строго по схеме:
-{"doc_type":"","doc_type_other":"","doc_number":"","doc_date":"","summary":"","correspondent":"","correspondent_type":"","addressees":"","needs_review":[]}`;
+ОТВЕТ: только JSON без markdown-обёртки и пояснений, строго по схеме (переносы строк в поле text кодируй как \\n):
+{"text":"<весь текст письма>","card":{"doc_type":"","doc_type_other":"","doc_number":"","doc_date":"","summary":"","correspondent":"","correspondent_type":"","addressees":"","needs_review":[]}}
+
+Если на фото НЕ письмо и не документ (еда, животное, человек, пейзаж, предмет, скриншот и т.п.), верни {"text":"Чувак, это программа для корреспонденции. Зачем ты фоткаешь <что на фото, 2–6 слов, нейтрально-смешно>?","card":null}. Юмор без переборов, без смайликов и кавычек.`;
 
 // Ограничение размера фото (base64), чтобы не жгли токены гигантскими картинками
 const MAX_IMAGE_LENGTH = 12 * 1024 * 1024; // ~12 МБ base64
@@ -184,21 +173,6 @@ export default {
       return json({ error: 'Некорректный JSON' }, 400, cors);
     }
 
-    // Режим «заполнить карточку»: текст письма → JSON карточки
-    if (body && body.mode === 'card') {
-      const text = body.text;
-      if (typeof text !== 'string' || !text.trim()) {
-        return json({ error: 'Ожидался непустой текст письма (поле text)' }, 400, cors);
-      }
-      return await runChat(
-        [{ role: 'user', content: CARD_PROMPT + '\n\nТЕКСТ ПИСЬМА:\n' + text }],
-        cors,
-        key,
-        4000 // JSON-ответ короткий, больше не нужно
-      );
-    }
-
-    // Обычный режим: фото → текст письма
     const image = body && body.image;
     if (typeof image !== 'string' || !image.startsWith('data:image/')) {
       return json({ error: 'Ожидалось поле image (data URL)' }, 400, cors);
@@ -207,52 +181,44 @@ export default {
       return json({ error: 'Фото слишком большое' }, 413, cors);
     }
 
-    return await runChat(
-      [
-        {
-          role: 'user',
-          content: [
-            { type: 'text', text: PROMPT },
-            { type: 'image_url', image_url: { url: image } },
-          ],
-        },
-      ],
-      cors,
-      key,
-      16000
-    );
+    // Запрос к OpenRouter (API совместим с OpenAI chat completions)
+    const orResp = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + key,
+        'Content-Type': 'application/json',
+        'HTTP-Referer': ALLOWED_ORIGIN, // OpenRouter просит указывать сайт
+        'X-Title': 'Сканер корреспонденции',
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        messages: [
+          {
+            role: 'user',
+            content: [
+              { type: 'text', text: PROMPT },
+              { type: 'image_url', image_url: { url: image } },
+            ],
+          },
+        ],
+        // Общий бюджет на ответ, включая «размышления» модели.
+        // Размышления не ограничиваем: 16000 хватает на длинный документ с запасом
+        max_tokens: 16000,
+        reasoning: { exclude: true }, // размышления не попадают в результат
+      }),
+    });
+
+    const orJson = await orResp.json().catch(() => null);
+    if (!orResp.ok || !orJson) {
+      const msg = orJson && orJson.error
+        ? (orJson.error.message || JSON.stringify(orJson.error))
+        : 'нет ответа';
+      return json({ error: 'OpenRouter: ' + msg }, orResp.status || 502, cors);
+    }
+
+    return json(orJson, 200, cors);
   },
 };
-
-// Запрос к OpenRouter (API совместим с OpenAI chat completions)
-async function runChat(messages, cors, key, maxTokens) {
-  const orResp = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Authorization': 'Bearer ' + key,
-      'Content-Type': 'application/json',
-      'HTTP-Referer': ALLOWED_ORIGIN, // OpenRouter просит указывать сайт
-      'X-Title': 'Сканер корреспонденции',
-    },
-    body: JSON.stringify({
-      model: MODEL,
-      messages,
-      // Общий бюджет на ответ, включая «размышления» модели
-      max_tokens: maxTokens,
-      reasoning: { exclude: true }, // размышления не попадают в результат
-    }),
-  });
-
-  const orJson = await orResp.json().catch(() => null);
-  if (!orResp.ok || !orJson) {
-    const msg = orJson && orJson.error
-      ? (orJson.error.message || JSON.stringify(orJson.error))
-      : 'нет ответа';
-    return json({ error: 'OpenRouter: ' + msg }, orResp.status || 502, cors);
-  }
-
-  return json(orJson, 200, cors);
-}
 
 // Ответ в JSON с CORS-заголовками
 function json(obj, status, cors) {
