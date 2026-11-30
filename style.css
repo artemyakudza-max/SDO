@@ -93,7 +93,7 @@ header::after {
   margin-bottom: 14px;
 }
 
-/* Название — крупное, с медленным переливом света по буквам */
+/* Название — крупное, белое, с мягким свечением */
 h1 {
   margin: 0 0 16px;
   font-size: clamp(28px, 8vw, 38px);
@@ -103,27 +103,6 @@ h1 {
   text-wrap: balance;
   color: #fff;
   filter: drop-shadow(0 4px 18px rgba(35, 170, 253, 0.35));
-}
-
-/* Переливающийся градиент по буквам (где поддерживается) */
-@supports (-webkit-background-clip: text) {
-  h1 {
-    background: linear-gradient(110deg, #FFFFFF 40%, #9BDCFF 50%, #FFFFFF 60%);
-    background-size: 200% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: shimmer 5s ease-in-out infinite alternate;
-  }
-}
-
-@keyframes shimmer {
-  from { background-position: 0% 0; }
-  to   { background-position: 100% 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  h1 { animation: none; }
 }
 
 /* Описание — «видоискатель сканера»: стекло + яркие уголки, как в камере при наведении на документ */
