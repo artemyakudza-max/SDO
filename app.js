@@ -1,13 +1,10 @@
 // ===== Настройки (можно крутить без правки логики) =====
-const APP_VERSION = 'v0.014'; // версия — поднимаем на +1 при каждом обновлении
+const APP_VERSION = 'v0.015'; // версия — поднимаем на +1 при каждом обновлении
 const MAX_SIDE = 1600; // длинная сторона фото уменьшается до этого размера, px
 
 // AI-распознавание: запрос идёт через наш прокси (Cloudflare Worker),
 // модель и ключ настраиваются в worker.js
 const AI_PROXY_URL = 'https://sdo.artem-yakudza.workers.dev'; // наш прокси на Cloudflare
-
-// Шуточный ответ, когда на фото не письмо. {what} — что увидел AI (2–6 слов)
-const NOT_LETTER_JOKE = 'Чувак, это программа для корреспонденции. Зачем ты фоткаешь {what}?';
 
 // Версия на главном экране — видно, что сайт обновился
 document.getElementById('app-version').textContent = APP_VERSION;
@@ -124,14 +121,8 @@ async function aiRecognize() {
   if (!text || !text.trim()) {
     throw new Error('AI вернул пустой ответ');
   }
-  const trimmed = text.trim();
-  // AI увидел не письмо — показываем шуточный ответ вместо текста
-  if (trimmed.startsWith('NOT_LETTER:')) {
-    const what = trimmed.slice('NOT_LETTER:'.length).trim() || 'что-то непонятное';
-    resultText.value = NOT_LETTER_JOKE.replace('{what}', what);
-    return;
-  }
-  resultText.value = trimmed;
+  // Если на фото не письмо, AI сам отвечает шуточной фразой — просто показываем её
+  resultText.value = text.trim();
 }
 
 function showOcrError(err) {
