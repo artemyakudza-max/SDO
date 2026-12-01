@@ -1,5 +1,5 @@
 // ===== Настройки (можно крутить без правки логики) =====
-const APP_VERSION = 'v0.025'; // версия — поднимаем на +0.001 при каждом обновлении
+const APP_VERSION = 'v0.026'; // версия — поднимаем на +0.001 при каждом обновлении
 const MAX_SIDE = 1600; // длинная сторона фото уменьшается до этого размера, px
 
 // AI-распознавание: запрос идёт через наш прокси (Cloudflare Worker),
@@ -223,7 +223,7 @@ function startLoading() {
   btnRecognize.disabled = true;
   btnRecognize.classList.add('loading');
   btnSpinner.hidden = false;
-  btnRecognizeLabel.textContent = 'ИИ распознаёт и заполняет карточку…';
+  btnRecognizeLabel.textContent = 'Идет распознавание';
   scanOverlay.hidden = false;
 }
 
