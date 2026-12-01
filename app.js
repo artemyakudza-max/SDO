@@ -1,5 +1,5 @@
 // ===== Настройки (можно крутить без правки логики) =====
-const APP_VERSION = 'v0.030'; // версия — поднимаем на +0.001 при каждом обновлении
+const APP_VERSION = 'v0.031'; // версия — поднимаем на +0.001 при каждом обновлении
 const MAX_SIDE = 1600; // длинная сторона фото уменьшается до этого размера, px
 const CONFIRM_FAKE_MS = 2000; // заглушка: сколько «идёт регистрация» перед ошибкой подключения, мс
 
@@ -19,6 +19,7 @@ const DOC_TYPES = [
   'Другое…',
 ];
 const OTHER_TYPE = 'Другое…'; // вариант списка, при котором показывается ручной ввод
+const DEFAULT_ADDRESSEE = 'Костин А.Л.'; // всегда в поле «Адресаты», поле нередактируемое
 
 // Версия на главном экране — видно, что сайт обновился
 document.getElementById('app-version').textContent = APP_VERSION;
@@ -291,7 +292,7 @@ function applyCard(card) {
   fCorr.value = String(card.correspondent || '').trim();
   if (card.correspondent_type === 'org') corrOrg.checked = true;
   else if (card.correspondent_type === 'person') corrPerson.checked = true;
-  fAddr.value = String(card.addressees || '').trim();
+  fAddr.value = DEFAULT_ADDRESSEE; // адресат всегда один, поле нередактируемое
 
   // Подсветка «требует проверки»: что пометил ИИ + пустые обязательные поля
   const review = new Set(Array.isArray(card.needs_review) ? card.needs_review : []);
@@ -300,7 +301,6 @@ function applyCard(card) {
   markField('field-date', !(review.has('doc_date') || !fDate.value.trim()));
   markField('field-summary', !(review.has('summary') || !fSummary.value.trim()));
   markField('field-corr', !(review.has('correspondent') || !fCorr.value.trim()));
-  markField('field-addr', !(review.has('addressees') || !fAddr.value.trim()));
 }
 
 // ok = true — с полем всё в порядке (подсветка снимается), false — подсветить
