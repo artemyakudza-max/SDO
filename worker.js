@@ -10,7 +10,7 @@
 const ALLOWED_ORIGIN = 'https://artemyakudza-max.github.io';
 
 // Модель распознавания на OpenRouter — меняем в одну строчку
-const MODEL = 'google/gemini-2.5-pro';
+const MODEL = 'google/gemini-4-argon';
 
 // Виды документа для поля doc_type — должен совпадать со списком DOC_TYPES в app.js
 const DOC_TYPES_LIST =
