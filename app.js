@@ -1,6 +1,7 @@
 // ===== Настройки (можно крутить без правки логики) =====
-const APP_VERSION = 'v0.028'; // версия — поднимаем на +0.001 при каждом обновлении
+const APP_VERSION = 'v0.029'; // версия — поднимаем на +0.001 при каждом обновлении
 const MAX_SIDE = 1600; // длинная сторона фото уменьшается до этого размера, px
+const CONFIRM_FAKE_MS = 2000; // заглушка: сколько «идёт регистрация» перед ошибкой подключения, мс
 
 // AI-распознавание: запрос идёт через наш прокси (Cloudflare Worker),
 // модель и ключ настраиваются в worker.js
@@ -54,6 +55,9 @@ const fCorr = document.getElementById('f-corr');
 const corrOrg = document.getElementById('corr-org');
 const corrPerson = document.getElementById('corr-person');
 const fAddr = document.getElementById('f-addr');
+const cardStatus = document.getElementById('card-status');
+const confirmSpinner = document.getElementById('confirm-spinner');
+const btnConfirmLabel = document.getElementById('btn-confirm-label');
 
 let currentCanvas = null; // уменьшенное фото для распознавания
 
@@ -307,6 +311,8 @@ function markField(fieldId, ok) {
 
 function openCardDialog() {
   cardDialog.showModal();
+  stopConfirmLoading(); // кнопка «Подтвердить» открывается в обычном состоянии
+  cardStatus.hidden = true; // старые сообщения не показываем
   fType.focus(); // фокус на первое редактируемое поле
 }
 
@@ -337,8 +343,68 @@ for (const [id, ev] of [
   });
 }
 
-// «Подтвердить» — заглушка: отправка карточки в СДО будет подключена позже
-btnConfirm.addEventListener('click', () => {});
+// ===== «Подтвердить» — заглушка отправки карточки в СДО =====
+// Проверяем заполнение обязательных полей, показываем спиннер на 2 секунды
+// и сообщаем об отсутствии подключения. Реальная отправка будет подключена позже.
+
+btnConfirm.addEventListener('click', () => confirmCard());
+
+// Пустые обязательные поля по registration.md: вид документа (+ «Другое…»),
+// номер, дата, содержание, корреспондент с типом «Организация / ч/л», адресаты.
+// Место регистрации всегда «ВТБ», его не проверяем.
+function findEmptyFields() {
+  const empty = [];
+  if (!fType.value || (fType.value === OTHER_TYPE && !fTypeOther.value.trim())) {
+    empty.push('field-type');
+  }
+  if (!fNumber.value.trim()) empty.push('field-number');
+  if (!fDate.value.trim()) empty.push('field-date');
+  if (!fSummary.value.trim()) empty.push('field-summary');
+  if (!fCorr.value.trim() || (!corrOrg.checked && !corrPerson.checked)) empty.push('field-corr');
+  if (!fAddr.value.trim()) empty.push('field-addr');
+  return empty;
+}
+
+async function confirmCard() {
+  cardStatus.hidden = true; // убираем прошлое сообщение
+
+  // Не всё заполнено — подсвечиваем пустые поля и объясняем, что нужно
+  const empty = findEmptyFields();
+  if (empty.length > 0) {
+    for (const id of empty) markField(id, false);
+    showCardStatus('Для регистрации карточки в СДО должны быть заполнены все поля');
+    return;
+  }
+
+  // Заглушка: «отправка» длится CONFIRM_FAKE_MS, затем ошибка подключения
+  startConfirmLoading();
+  await wait(CONFIRM_FAKE_MS);
+  stopConfirmLoading();
+  if (cardDialog.open) {
+    showCardStatus('Невозможно зарегистрировать карточку в СДО, отсутствует подключение к СДО');
+  }
+}
+
+function startConfirmLoading() {
+  btnConfirm.disabled = true;
+  confirmSpinner.hidden = false;
+  btnConfirmLabel.textContent = 'Идет регистрация';
+}
+
+function stopConfirmLoading() {
+  btnConfirm.disabled = false;
+  confirmSpinner.hidden = true;
+  btnConfirmLabel.textContent = 'Подтвердить';
+}
+
+function showCardStatus(message) {
+  cardStatus.textContent = message;
+  cardStatus.hidden = false;
+}
+
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 // «Назад» в окне карточки: вернуться к распознанному тексту
 btnCardBack.addEventListener('click', closeCardDialog);

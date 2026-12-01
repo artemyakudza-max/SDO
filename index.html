@@ -110,9 +110,16 @@
 
       </div>
 
+      <!-- Сообщение в окне карточки: ошибка заполнения или заглушки отправки.
+           Стоит между прокручиваемыми полями и кнопками — всегда на виду -->
+      <p id="card-status" class="card-status" hidden></p>
+
       <div class="dialog-foot">
         <button type="button" id="btn-card-back" class="btn btn-secondary">← Назад</button>
-        <button type="button" id="btn-confirm" class="btn btn-primary">Подтвердить</button>
+        <button type="button" id="btn-confirm" class="btn btn-primary">
+          <span class="btn-spinner" id="confirm-spinner" hidden></span>
+          <span id="btn-confirm-label">Подтвердить</span>
+        </button>
       </div>
     </form>
   </dialog>

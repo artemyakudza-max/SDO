@@ -319,11 +319,32 @@ main {
   to { transform: rotate(360deg); }
 }
 
+/* ===== Кнопка «Подтвердить»: состояние «идёт регистрация» =====
+   Тот же спиннер и та же раскладка, что у кнопки распознавания */
+#btn-confirm {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+#btn-confirm:disabled { opacity: 0.85; }
+
 /* ===== Строка статуса (показывается при ошибке распознавания) ===== */
 .status-text {
   margin: 12px 0 0;
   font-size: 13px;
   color: #B00020; /* ошибку видно сразу */
+}
+
+/* Сообщение внутри окна карточки: ошибка заполнения или заглушки отправки */
+.card-status {
+  flex: none;
+  margin: 0;
+  padding: 10px 16px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #B00020;
 }
 
 /* ===== Распознанный текст: показывается на месте фото ===== */
