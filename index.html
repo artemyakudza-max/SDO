@@ -31,40 +31,34 @@
       <input type="file" id="input-gallery" accept="image/*" hidden>
     </section>
 
-    <!-- Предпросмотр снятого фото -->
+    <!-- Предпросмотр фото и распознанный текст: после распознавания текст
+         показывается здесь же, вместо фото, а карточка открывается кнопкой «Продолжить» -->
     <section class="card preview" id="preview-section" hidden>
-      <h2>Фото</h2>
-      <div class="photo-wrap">
+      <h2 id="preview-title">Фото</h2>
+      <div class="photo-wrap" id="photo-wrap">
         <img id="preview-img" alt="Предпросмотр фото">
         <!-- Слой сканирования: синяя бегущая линия поверх фото, видна только во время распознавания -->
         <div class="scan-overlay" id="scan-overlay" hidden>
           <div class="scan-line"></div>
         </div>
       </div>
+      <!-- Распознанный текст показывается на месте фото, его можно поправить руками -->
+      <textarea id="result-text" hidden
+        placeholder="Здесь появится распознанный текст — его можно поправить руками"></textarea>
       <button id="btn-retake" class="btn btn-secondary">↺ Другое фото</button>
-    </section>
-
-    <!-- Шаг 2: распознавание текста -->
-    <section class="card recognize" id="recognize-section" hidden>
       <button id="btn-recognize" class="btn btn-primary">
         <span class="btn-spinner" id="btn-spinner" hidden></span>
         <span id="btn-recognize-label">🔍 Распознать текст</span>
       </button>
       <!-- Строка статуса: показывается только при ошибке распознавания -->
       <p id="progress-text" class="status-text" hidden></p>
-    </section>
-
-    <!-- Шаг 3: результат -->
-    <section class="card result" id="result-section" hidden>
-      <h2>Текст</h2>
-      <textarea id="result-text" rows="12"
-        placeholder="Здесь появится распознанный текст — его можно поправить руками"></textarea>
+      <button id="btn-continue" class="btn btn-primary" hidden>Продолжить</button>
     </section>
   </main>
 
   <!-- Всплывающее окно: регистрационная карточка, заполненная ИИ.
-       Только обязательные поля (registration.md). На телефоне — «нижний лист»,
-       на компьютере — окно по центру. -->
+       Только обязательные поля (registration.md). На телефоне — «лист»
+       у нижнего края экрана, на компьютере — окно по центру. -->
   <dialog id="card-dialog" class="card-dialog" aria-labelledby="card-title">
     <form id="card-form" novalidate>
       <div class="dialog-head">
@@ -117,7 +111,7 @@
       </div>
 
       <div class="dialog-foot">
-        <button type="button" id="btn-card-retake" class="btn btn-secondary">↺ Другое фото</button>
+        <button type="button" id="btn-card-back" class="btn btn-secondary">← Назад</button>
         <button type="button" id="btn-confirm" class="btn btn-primary">Подтвердить</button>
       </div>
     </form>

@@ -285,7 +285,7 @@ main {
 }
 
 /* ===== Формы ===== */
-.result textarea:focus {
+#result-text:focus {
   outline: none;
   border-color: var(--vtb-blue);
 }
@@ -326,8 +326,8 @@ main {
   color: #B00020; /* ошибку видно сразу */
 }
 
-/* ===== Результат ===== */
-.result textarea {
+/* ===== Распознанный текст: показывается на месте фото ===== */
+#result-text {
   width: 100%;
   padding: 14px;
   border: 1.5px solid var(--border);
@@ -336,7 +336,11 @@ main {
   color: var(--text);
   font-size: 15px;
   line-height: 1.5;
-  resize: vertical;
+  resize: none;
+  /* высота как у фото, чтобы окно влезало в экран; длинный текст — прокруткой внутри */
+  height: 300px; /* запасной вариант для старых браузеров */
+  height: min(35svh, 320px);
+  overflow-y: auto;
 }
 
 /* ===== Всплывающее окно: регистрационная карточка =====
@@ -502,25 +506,30 @@ main {
   box-shadow: 0 1px 4px rgba(0, 44, 126, 0.15);
 }
 
-/* Подвал окна: кнопки всегда на виду */
+/* Подвал окна: кнопки всегда на виду.
+   Место под панель браузера Safari и «домашнюю полоску» даёт сам «лист» —
+   он приподнят над нижним краем (см. media-правило ниже), поэтому здесь обычный отступ */
 .dialog-foot {
   flex: none;
   display: grid;
   grid-template-columns: 1fr 1.4fr;
   gap: 10px;
-  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  padding: 12px 16px 14px;
   border-top: 1px solid var(--border);
   background: #fff;
 }
 
-/* Телефон: окно прижимается к низу экрана («нижний лист») */
+/* Телефон: окно-«лист» у нижнего края, но приподнятое — панель браузера Safari
+   и «домашняя полоска» iPhone не накрывают кнопки «Назад» и «Подтвердить».
+   env(safe-area-inset-bottom) — только «домашняя полоска», панель браузера не входит,
+   поэтому высоту листа ограничиваем svh (экран при видимых панелях браузера) */
 @media (max-width: 640px) {
   .card-dialog {
     width: 100%;
     max-width: 100%;
-    margin: auto 0 0; /* прижать к низу */
-    border-radius: 20px 20px 0 0;
-    max-height: 92dvh;
+    margin: auto 0 max(14px, calc(env(safe-area-inset-bottom, 0px) + 14px));
+    max-height: 92vh;  /* запасной вариант для старых браузеров */
+    max-height: 88svh; /* svh — самый короткий экран: панели браузера видны */
   }
   .card-dialog[open] { animation: sheet-in 0.25s ease-out; }
   @keyframes sheet-in {

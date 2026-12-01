@@ -1,5 +1,5 @@
 // ===== Настройки (можно крутить без правки логики) =====
-const APP_VERSION = 'v0.026'; // версия — поднимаем на +0.001 при каждом обновлении
+const APP_VERSION = 'v0.027'; // версия — поднимаем на +0.001 при каждом обновлении
 const MAX_SIDE = 1600; // длинная сторона фото уменьшается до этого размера, px
 
 // AI-распознавание: запрос идёт через наш прокси (Cloudflare Worker),
@@ -29,20 +29,21 @@ const captureSection = document.getElementById('capture-section');
 const previewSection = document.getElementById('preview-section');
 const previewImg = document.getElementById('preview-img');
 const btnRetake = document.getElementById('btn-retake');
-const recognizeSection = document.getElementById('recognize-section');
+const previewTitle = document.getElementById('preview-title');
+const photoWrap = document.getElementById('photo-wrap');
 const btnRecognize = document.getElementById('btn-recognize');
 const btnRecognizeLabel = document.getElementById('btn-recognize-label');
 const btnSpinner = document.getElementById('btn-spinner');
 const scanOverlay = document.getElementById('scan-overlay');
 const progressText = document.getElementById('progress-text');
-const resultSection = document.getElementById('result-section');
 const resultText = document.getElementById('result-text');
+const btnContinue = document.getElementById('btn-continue');
 
 // ===== Элементы окна карточки =====
 const cardDialog = document.getElementById('card-dialog');
 const cardForm = document.getElementById('card-form');
 const btnConfirm = document.getElementById('btn-confirm');
-const btnCardRetake = document.getElementById('btn-card-retake');
+const btnCardBack = document.getElementById('btn-card-back');
 const fPlace = document.getElementById('f-place');
 const fType = document.getElementById('f-type');
 const fTypeOther = document.getElementById('f-type-other');
@@ -86,7 +87,7 @@ async function handleFile(file) {
   previewImg.src = currentCanvas.toDataURL('image/jpeg', 0.85);
   captureSection.hidden = true; // кнопки съёмки прячем — на экране только фото
   previewSection.hidden = false;
-  recognizeSection.hidden = false;
+  showPhotoState();
   hideResult();
   previewSection.scrollIntoView({ behavior: 'smooth' });
 }
@@ -126,6 +127,26 @@ function resetToCapture() {
 
 btnRetake.addEventListener('click', resetToCapture);
 
+// ===== Состояния окна превью: фото ↔ распознанный текст =====
+
+// Состояние «снято фото, ещё не распознано»
+function showPhotoState() {
+  previewTitle.textContent = 'Фото';
+  photoWrap.hidden = false;
+  resultText.hidden = true;
+  btnRecognize.hidden = false;
+  btnContinue.hidden = true;
+}
+
+// Состояние «текст распознан»: текст показывается на месте фото
+function showTextState() {
+  previewTitle.textContent = 'Распознанный текст';
+  photoWrap.hidden = true;
+  resultText.hidden = false;
+  btnRecognize.hidden = true;
+  btnContinue.hidden = false;
+}
+
 // ===== Шаг 2: распознавание + карточка одним запросом =====
 btnRecognize.addEventListener('click', () => recognize());
 
@@ -133,22 +154,21 @@ async function recognize() {
   if (!currentCanvas) return;
   startLoading();
   progressText.hidden = true; // прячем прошлую ошибку, если была
-  resultSection.hidden = true;
 
   try {
     const card = await aiRecognize(); // заполняет resultText, возвращает карточку
     stopLoading();
-    resultSection.hidden = false;
-    resultSection.scrollIntoView({ behavior: 'smooth' });
 
-    // card === null — на фото не письмо, окно карточки не открываем
+    // card === null — на фото не письмо: карточку не открываем
     if (card) {
+      showTextState(); // текст вместо фото
       applyCard(card);
       openCardDialog();
+    } else {
+      showOcrError(new Error('Похоже, на фото нет письма. Попробуйте другое фото.'));
     }
   } catch (err) {
     stopLoading();
-    resultSection.hidden = false; // текст показываем, даже если карточка не разобралась
     showOcrError(err);
   }
 }
@@ -320,8 +340,8 @@ for (const [id, ev] of [
 // «Подтвердить» — заглушка: отправка карточки в СДО будет подключена позже
 btnConfirm.addEventListener('click', () => {});
 
-// «Другое фото» в окне карточки: закрыть окно и вернуться к съёмке
-btnCardRetake.addEventListener('click', () => {
-  closeCardDialog();
-  resetToCapture();
-});
+// «Назад» в окне карточки: вернуться к распознанному тексту
+btnCardBack.addEventListener('click', closeCardDialog);
+
+// «Продолжить» под распознанным текстом: снова открыть окно карточки
+btnContinue.addEventListener('click', openCardDialog);
