@@ -1,5 +1,5 @@
 // ===== Настройки (можно крутить без правки логики) =====
-const APP_VERSION = 'v0.033'; // версия — поднимаем на +0.001 при каждом обновлении
+const APP_VERSION = 'v0.034'; // версия — поднимаем на +0.001 при каждом обновлении
 const MAX_SIDE = 1600; // длинная сторона фото уменьшается до этого размера, px
 const CONFIRM_FAKE_MS = 2000; // заглушка: сколько «идёт регистрация» перед ошибкой подключения, мс
 
@@ -292,8 +292,7 @@ function applyCard(card) {
     fTypeOther.hidden = false;
   }
 
-  fNumber.value = String(card.doc_number || '').trim();
-  fDate.value = String(card.doc_date || '').trim();
+  // Номер и дата не заполняются: определяются при регистрации в СДО
   fSummary.value = String(card.summary || '').trim();
   fCorr.value = String(card.correspondent || '').trim();
   if (card.correspondent_type === 'org') corrOrg.checked = true;
@@ -313,8 +312,6 @@ function applyCard(card) {
   // Дополнительные поля подсвечиваются, только если ИИ их пометил
   const review = new Set(Array.isArray(card.needs_review) ? card.needs_review : []);
   markField('field-type', !(review.has('doc_type') || !fType.value));
-  markField('field-number', !(review.has('doc_number') || !fNumber.value.trim()));
-  markField('field-date', !(review.has('doc_date') || !fDate.value.trim()));
   markField('field-summary', !(review.has('summary') || !fSummary.value.trim()));
   markField('field-corr', !(review.has('correspondent') || !fCorr.value.trim()));
   markField('field-marks', !review.has('special_marks'));
@@ -356,12 +353,11 @@ fType.addEventListener('change', () => {
 
 // Пользователь поправил поле — подсветка «требует проверки» гаснет
 for (const [id, ev] of [
-  ['f-type', 'change'], ['f-type-other', 'input'], ['f-number', 'input'],
-  ['f-date', 'input'], ['f-summary', 'input'], ['f-corr', 'input'],
-  ['f-addr', 'input'], ['corr-org', 'change'], ['corr-person', 'change'],
-  ['f-marks', 'input'], ['f-package', 'input'], ['f-author', 'input'],
-  ['f-address', 'input'], ['f-recipient', 'input'], ['f-sheets', 'input'],
-  ['f-attachments', 'input'],
+  ['f-type', 'change'], ['f-type-other', 'input'], ['f-summary', 'input'],
+  ['f-corr', 'input'], ['f-addr', 'input'], ['corr-org', 'change'],
+  ['corr-person', 'change'], ['f-marks', 'input'], ['f-package', 'input'],
+  ['f-author', 'input'], ['f-address', 'input'], ['f-recipient', 'input'],
+  ['f-sheets', 'input'], ['f-attachments', 'input'],
 ]) {
   document.getElementById(id).addEventListener(ev, (e) => {
     const field = e.target.closest('.field');
@@ -376,15 +372,13 @@ for (const [id, ev] of [
 btnConfirm.addEventListener('click', () => confirmCard());
 
 // Пустые обязательные поля по registration.md: вид документа (+ «Другое…»),
-// номер, дата, содержание, корреспондент с типом «Организация / ч/л», адресаты.
-// Место регистрации всегда «ВТБ», его не проверяем.
+// содержание, корреспондент с типом «Организация / ч/л», адресаты.
+// Место регистрации всегда «ВТБ», номер и дата определяются в СДО — не проверяем.
 function findEmptyFields() {
   const empty = [];
   if (!fType.value || (fType.value === OTHER_TYPE && !fTypeOther.value.trim())) {
     empty.push('field-type');
   }
-  if (!fNumber.value.trim()) empty.push('field-number');
-  if (!fDate.value.trim()) empty.push('field-date');
   if (!fSummary.value.trim()) empty.push('field-summary');
   if (!fCorr.value.trim() || (!corrOrg.checked && !corrPerson.checked)) empty.push('field-corr');
   if (!fAddr.value.trim()) empty.push('field-addr');
