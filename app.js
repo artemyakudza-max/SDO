@@ -1,5 +1,5 @@
 // ===== Настройки (можно крутить без правки логики) =====
-const APP_VERSION = 'v0.031'; // версия — поднимаем на +0.001 при каждом обновлении
+const APP_VERSION = 'v0.032'; // версия — поднимаем на +0.001 при каждом обновлении
 const MAX_SIDE = 1600; // длинная сторона фото уменьшается до этого размера, px
 const CONFIRM_FAKE_MS = 2000; // заглушка: сколько «идёт регистрация» перед ошибкой подключения, мс
 
@@ -10,13 +10,12 @@ const AI_PROXY_URL = 'https://sdo.artem-yakudza.workers.dev'; // наш прок
 // Виды документа для выпадающего списка.
 // Должен совпадать со списком DOC_TYPES_LIST в worker.js (промпт)
 const DOC_TYPES = [
-  'Письмо', 'Сопроводительное письмо', 'Запрос', 'Требование',
-  'Заявление', 'Претензия', 'Обращение', 'Жалоба',
-  'Постановление', 'Определение', 'Решение', 'Судебный приказ',
-  'Исковое заявление', 'Апелляционная жалоба', 'Кассационная жалоба',
-  'Отзыв', 'Возражения', 'Уведомление', 'Извещение', 'Предложение',
-  'Отчёт', 'Мировое соглашение', 'Проект / план', 'Ответ', 'Выписка',
-  'Другое…',
+  'Письмо', 'Запрос', 'Требование', 'Заявление', 'Уведомление',
+  'Постановление', 'Определение', 'Решение', 'Исполнительный лист',
+  'Судебный приказ', 'Отчет', 'Апелляционная жалоба', 'Кассационная жалоба',
+  'Исковое заявление', 'Ходатайство', 'Возражение', 'Предложение',
+  'Отзыв', 'Положение', 'Извещение', 'Обращение клиента',
+  'Мировое соглашение', 'Другое…',
 ];
 const OTHER_TYPE = 'Другое…'; // вариант списка, при котором показывается ручной ввод
 const DEFAULT_ADDRESSEE = 'Костин А.Л.'; // всегда в поле «Адресаты», поле нередактируемое
@@ -56,6 +55,13 @@ const fCorr = document.getElementById('f-corr');
 const corrOrg = document.getElementById('corr-org');
 const corrPerson = document.getElementById('corr-person');
 const fAddr = document.getElementById('f-addr');
+const fMarks = document.getElementById('f-marks');
+const fPackage = document.getElementById('f-package');
+const fAuthor = document.getElementById('f-author');
+const fAddress = document.getElementById('f-address');
+const fRecipient = document.getElementById('f-recipient');
+const fSheets = document.getElementById('f-sheets');
+const fAttachments = document.getElementById('f-attachments');
 const cardStatus = document.getElementById('card-status');
 const confirmSpinner = document.getElementById('confirm-spinner');
 const btnConfirmLabel = document.getElementById('btn-confirm-label');
@@ -294,13 +300,30 @@ function applyCard(card) {
   else if (card.correspondent_type === 'person') corrPerson.checked = true;
   fAddr.value = DEFAULT_ADDRESSEE; // адресат всегда один, поле нередактируемое
 
-  // Подсветка «требует проверки»: что пометил ИИ + пустые обязательные поля
+  // Дополнительные поля по registration2.docx
+  fMarks.value = String(card.special_marks || '').trim();
+  fPackage.value = String(card.package_number || '').trim();
+  fAuthor.value = String(card.author || '').trim();
+  fAddress.value = String(card.address || '').trim();
+  fRecipient.value = String(card.recipient_sdo || '').trim();
+  fSheets.value = String(card.sheets || '').trim();
+  fAttachments.value = String(card.attachments || '').trim();
+
+  // Подсветка «требует проверки»: что пометил ИИ + пустые обязательные поля.
+  // Дополнительные поля подсвечиваются, только если ИИ их пометил
   const review = new Set(Array.isArray(card.needs_review) ? card.needs_review : []);
   markField('field-type', !(review.has('doc_type') || !fType.value));
   markField('field-number', !(review.has('doc_number') || !fNumber.value.trim()));
   markField('field-date', !(review.has('doc_date') || !fDate.value.trim()));
   markField('field-summary', !(review.has('summary') || !fSummary.value.trim()));
   markField('field-corr', !(review.has('correspondent') || !fCorr.value.trim()));
+  markField('field-marks', !review.has('special_marks'));
+  markField('field-package', !(review.has('package_number') || !fPackage.value.trim()));
+  markField('field-author', !(review.has('author') || !fAuthor.value.trim()));
+  markField('field-address', !review.has('address'));
+  markField('field-recipient', !(review.has('recipient_sdo') || !fRecipient.value.trim()));
+  markField('field-sheets', !review.has('sheets'));
+  markField('field-attachments', !review.has('attachments'));
 }
 
 // ok = true — с полем всё в порядке (подсветка снимается), false — подсветить
@@ -336,6 +359,9 @@ for (const [id, ev] of [
   ['f-type', 'change'], ['f-type-other', 'input'], ['f-number', 'input'],
   ['f-date', 'input'], ['f-summary', 'input'], ['f-corr', 'input'],
   ['f-addr', 'input'], ['corr-org', 'change'], ['corr-person', 'change'],
+  ['f-marks', 'input'], ['f-package', 'input'], ['f-author', 'input'],
+  ['f-address', 'input'], ['f-recipient', 'input'], ['f-sheets', 'input'],
+  ['f-attachments', 'input'],
 ]) {
   document.getElementById(id).addEventListener(ev, (e) => {
     const field = e.target.closest('.field');

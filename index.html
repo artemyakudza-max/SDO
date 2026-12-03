@@ -73,10 +73,20 @@
           <input type="text" id="f-place" value="ВТБ" readonly>
         </div>
 
+        <div class="field" id="field-marks">
+          <label for="f-marks">Особые отметки</label>
+          <input type="text" id="f-marks" placeholder="ДСП — если такая отметка есть на документе">
+        </div>
+
         <div class="field" id="field-type">
           <label for="f-type">Вид документа <span class="req">*</span></label>
           <select id="f-type"></select>
           <input type="text" id="f-type-other" placeholder="Укажите вид документа" hidden>
+        </div>
+
+        <div class="field" id="field-package">
+          <label for="f-package">№ пакета</label>
+          <input type="text" id="f-package" placeholder="ШПИ со штампа или идентификатор отправки">
         </div>
 
         <div class="field" id="field-number">
@@ -103,9 +113,34 @@
           </div>
         </div>
 
+        <div class="field" id="field-author">
+          <label for="f-author">Автор</label>
+          <input type="text" id="f-author" placeholder="Фамилия И.О. (для организации — подписант)">
+        </div>
+
+        <div class="field" id="field-address">
+          <label for="f-address">Адрес</label>
+          <input type="text" id="f-address" placeholder="Улица, дом, квартира, город, область, индекс">
+        </div>
+
         <div class="field" id="field-addr">
           <label for="f-addr">Адресаты <span class="req">*</span></label>
           <textarea id="f-addr" rows="2" readonly></textarea>
+        </div>
+
+        <div class="field" id="field-recipient">
+          <label for="f-recipient">Получатель в СДО</label>
+          <input type="text" id="f-recipient" placeholder="Роль или ФИО по таблице маршрутизации">
+        </div>
+
+        <div class="field" id="field-sheets">
+          <label for="f-sheets">Количество листов</label>
+          <input type="text" id="f-sheets" inputmode="numeric" placeholder="Листов документа без приложений">
+        </div>
+
+        <div class="field" id="field-attachments">
+          <label for="f-attachments">Количество приложений</label>
+          <input type="text" id="f-attachments" inputmode="numeric" placeholder="Листов приложений">
         </div>
 
       </div>
