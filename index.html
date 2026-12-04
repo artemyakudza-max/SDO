@@ -80,18 +80,18 @@
 
         <div class="field" id="field-marks">
           <label for="f-marks">Особые отметки</label>
-          <input type="text" id="f-marks" placeholder="ДСП — если такая отметка есть на документе">
+          <textarea id="f-marks" rows="1" placeholder="ДСП — если такая отметка есть на документе"></textarea>
         </div>
 
         <div class="field" id="field-type">
           <label for="f-type">Вид документа <span class="req">*</span></label>
           <select id="f-type"></select>
-          <input type="text" id="f-type-other" placeholder="Укажите вид документа" hidden>
+          <textarea id="f-type-other" rows="1" placeholder="Укажите вид документа" hidden></textarea>
         </div>
 
         <div class="field" id="field-package">
           <label for="f-package">№ пакета</label>
-          <input type="text" id="f-package" placeholder="ШПИ со штампа или идентификатор отправки">
+          <textarea id="f-package" rows="1" placeholder="ШПИ со штампа или идентификатор отправки"></textarea>
         </div>
 
         <div class="field" id="field-number">
@@ -111,7 +111,7 @@
 
         <div class="field" id="field-corr">
           <label for="f-corr">Корреспондент <span class="req">*</span></label>
-          <input type="text" id="f-corr" placeholder="Отправитель документа">
+          <textarea id="f-corr" rows="1" placeholder="Отправитель документа"></textarea>
           <div class="seg" role="radiogroup" aria-label="Тип корреспондента">
             <label class="seg-opt"><input type="radio" name="corr-type" id="corr-org" value="org"><span>Организация</span></label>
             <label class="seg-opt"><input type="radio" name="corr-type" id="corr-person" value="person"><span>ч/л</span></label>
@@ -120,12 +120,12 @@
 
         <div class="field" id="field-author">
           <label for="f-author">Автор</label>
-          <input type="text" id="f-author" placeholder="Фамилия И.О. (для организации — подписант)">
+          <textarea id="f-author" rows="1" placeholder="Фамилия И.О. (для организации — подписант)"></textarea>
         </div>
 
         <div class="field" id="field-address">
           <label for="f-address">Адрес</label>
-          <input type="text" id="f-address" placeholder="Улица, дом, квартира, город, область, индекс">
+          <textarea id="f-address" rows="1" placeholder="Улица, дом, квартира, город, область, индекс"></textarea>
         </div>
 
         <div class="field" id="field-addr">
@@ -135,7 +135,7 @@
 
         <div class="field" id="field-recipient">
           <label for="f-recipient">Получатель в СДО</label>
-          <input type="text" id="f-recipient" placeholder="Роль или ФИО по таблице маршрутизации">
+          <textarea id="f-recipient" rows="1" placeholder="Роль или ФИО по таблице маршрутизации"></textarea>
         </div>
 
         <div class="field" id="field-sheets">

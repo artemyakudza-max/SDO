@@ -531,7 +531,9 @@ main {
   line-height: 1.45;
 }
 
-.field textarea { resize: vertical; }
+/* Поля растут под текст (высоту задаёт app.js), поэтому вручную не растягиваем
+   и без прокрутки внутри — текст всегда виден целиком */
+.field textarea { resize: none; overflow: hidden; }
 
 .field input:focus,
 .field select:focus,

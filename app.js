@@ -1,5 +1,5 @@
 // ===== Настройки (можно крутить без правки логики) =====
-const APP_VERSION = 'v0.035'; // версия — поднимаем на +0.001 при каждом обновлении
+const APP_VERSION = 'v0.036'; // версия — поднимаем на +0.001 при каждом обновлении
 const MAX_SIDE = 1600; // длинная сторона фото уменьшается до этого размера, px
 const MAX_PAGES = 10; // сколько страниц одного документа можно распознать за раз
 const CONFIRM_FAKE_MS = 2000; // заглушка: сколько «идёт регистрация» перед ошибкой подключения, мс
@@ -329,6 +329,17 @@ function hideResult() {
 
 // ===== Окно карточки =====
 
+// Подгоняем высоту поля под текст: поле растёт, и текст виден целиком
+function autoGrow(el) {
+  el.style.height = 'auto'; // сброс, чтобы измерить реальный объём текста
+  el.style.height = (el.scrollHeight + 3) + 'px'; // +3 — толщина рамки (1.5px × 2)
+}
+
+// Пересчитываем высоту всех полей карточки (после открытия окна и при вводе)
+function growCardFields() {
+  for (const el of cardForm.querySelectorAll('textarea')) autoGrow(el);
+}
+
 // Раскладываем ответ ИИ по полям окна
 function applyCard(card) {
   cardForm.reset();
@@ -386,6 +397,7 @@ function markField(fieldId, ok) {
 
 function openCardDialog() {
   cardDialog.showModal();
+  growCardFields(); // подгоняем поля под текст, когда окно уже видно
   stopConfirmLoading(); // кнопка «Подтвердить» открывается в обычном состоянии
   cardStatus.hidden = true; // старые сообщения не показываем
   fType.focus(); // фокус на первое редактируемое поле
@@ -400,10 +412,16 @@ cardDialog.addEventListener('click', (e) => {
   if (e.target === cardDialog) closeCardDialog();
 });
 
+// Поворот экрана: ширина полей меняется — пересчитываем высоту под текст
+window.addEventListener('resize', () => {
+  if (cardDialog.open) growCardFields();
+});
+
 // Выбор «Другое…» в виде документа показывает поле ручного ввода
 fType.addEventListener('change', () => {
   fTypeOther.hidden = fType.value !== OTHER_TYPE;
   if (fTypeOther.hidden) fTypeOther.value = '';
+  else autoGrow(fTypeOther); // поле показано — подгоняем высоту под текст
 });
 
 // Пользователь поправил поле — подсветка «требует проверки» гаснет
@@ -415,6 +433,7 @@ for (const [id, ev] of [
   ['f-sheets', 'input'], ['f-attachments', 'input'],
 ]) {
   document.getElementById(id).addEventListener(ev, (e) => {
+    if (e.target.tagName === 'TEXTAREA') autoGrow(e.target); // поле растёт под текст
     const field = e.target.closest('.field');
     if (field) field.classList.remove('needs-review');
   });
