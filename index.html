@@ -16,7 +16,7 @@
       <!-- Официальный логотип ВТБ (белый на прозрачном фоне) -->
       <img src="vtb_logo.png" alt="ВТБ" class="vtb-logo">
       <h1>Сканер Кондратьева</h1>
-      <p class="subtitle">Сфотографируйте письмо — распознаем текст, зарегистрируем в СДО и построим маршрут согласования.</p>
+      <p class="subtitle">Сфотографируйте письмо — можно несколько страниц. Распознаем текст, зарегистрируем в СДО и построим маршрут согласования.</p>
       <p class="version" id="app-version"></p>
     </div>
   </header>
@@ -25,10 +25,10 @@
     <!-- Шаг 1: снимок -->
     <section class="card capture" id="capture-section">
       <label class="btn btn-primary" for="input-camera">📷 Сделать фото</label>
-      <input type="file" id="input-camera" accept="image/*" capture="environment" hidden>
+      <input type="file" id="input-camera" accept="image/*" capture="environment" multiple hidden>
 
       <label class="btn btn-secondary" for="input-gallery">🖼 Выбрать из галереи</label>
-      <input type="file" id="input-gallery" accept="image/*" hidden>
+      <input type="file" id="input-gallery" accept="image/*" multiple hidden>
     </section>
 
     <!-- Предпросмотр фото и распознанный текст: после распознавания текст
@@ -36,16 +36,21 @@
     <section class="card preview" id="preview-section" hidden>
       <h2 id="preview-title">Фото</h2>
       <div class="photo-wrap" id="photo-wrap">
-        <img id="preview-img" alt="Предпросмотр фото">
+        <!-- Страницы документа: одна — большое фото, несколько — сетка миниатюр -->
+        <div class="pages-grid" id="pages-grid"></div>
         <!-- Слой сканирования: синяя бегущая линия поверх фото, видна только во время распознавания -->
         <div class="scan-overlay" id="scan-overlay" hidden>
           <div class="scan-line"></div>
         </div>
       </div>
+      <!-- Добавить ещё страницы к уже выбранным: браузер сам предложит камеру или галерею -->
+      <div class="pages-actions" id="pages-actions">
+        <label class="btn btn-secondary" for="input-gallery">＋ Добавить страницу</label>
+      </div>
       <!-- Распознанный текст показывается на месте фото, его можно поправить руками -->
       <textarea id="result-text" hidden
         placeholder="Здесь появится распознанный текст — его можно поправить руками"></textarea>
-      <button id="btn-retake" class="btn btn-secondary">↺ Другое фото</button>
+      <button id="btn-retake" class="btn btn-secondary">↺ Начать заново</button>
       <button id="btn-recognize" class="btn btn-primary">
         <span class="btn-spinner" id="btn-spinner" hidden></span>
         <span id="btn-recognize-label">🔍 Распознать текст</span>

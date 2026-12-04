@@ -284,6 +284,73 @@ main {
   .scan-line { display: none; }
 }
 
+/* ===== Несколько страниц: сетка миниатюр ===== */
+.pages-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  width: 100%;
+}
+
+/* Одна страница — во всю ширину, как обычное фото */
+.page-thumb {
+  position: relative;
+  flex: 1 1 100%;
+  max-width: 100%;
+}
+
+/* Несколько страниц — миниатюры, по две в ряд */
+.pages-grid.multi .page-thumb { flex: 1 1 46%; }
+
+.page-thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 35vh;
+  max-height: 35svh;
+  object-fit: contain;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: #FBFCFE;
+}
+
+/* Номер страницы в углу — видно порядок страниц */
+.page-num {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  min-width: 22px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(0, 44, 126, 0.75);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Крестик «убрать страницу» */
+.page-del {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 44, 126, 0.75);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.page-del:active { background: #D64550; }
+
+/* Кнопка «Добавить страницу» под миниатюрами */
+.pages-actions { margin-top: 10px; }
+
 /* ===== Формы ===== */
 #result-text:focus {
   outline: none;

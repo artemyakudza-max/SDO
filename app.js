@@ -1,6 +1,7 @@
 // ===== Настройки (можно крутить без правки логики) =====
-const APP_VERSION = 'v0.034'; // версия — поднимаем на +0.001 при каждом обновлении
+const APP_VERSION = 'v0.035'; // версия — поднимаем на +0.001 при каждом обновлении
 const MAX_SIDE = 1600; // длинная сторона фото уменьшается до этого размера, px
+const MAX_PAGES = 10; // сколько страниц одного документа можно распознать за раз
 const CONFIRM_FAKE_MS = 2000; // заглушка: сколько «идёт регистрация» перед ошибкой подключения, мс
 
 // AI-распознавание: запрос идёт через наш прокси (Cloudflare Worker),
@@ -28,7 +29,8 @@ const inputCamera = document.getElementById('input-camera');
 const inputGallery = document.getElementById('input-gallery');
 const captureSection = document.getElementById('capture-section');
 const previewSection = document.getElementById('preview-section');
-const previewImg = document.getElementById('preview-img');
+const pagesGrid = document.getElementById('pages-grid');
+const pagesActions = document.getElementById('pages-actions');
 const btnRetake = document.getElementById('btn-retake');
 const previewTitle = document.getElementById('preview-title');
 const photoWrap = document.getElementById('photo-wrap');
@@ -66,7 +68,7 @@ const cardStatus = document.getElementById('card-status');
 const confirmSpinner = document.getElementById('confirm-spinner');
 const btnConfirmLabel = document.getElementById('btn-confirm-label');
 
-let currentCanvas = null; // уменьшенное фото для распознавания
+let pages = []; // страницы документа: уменьшенные фото для распознавания
 
 // Заполняем выпадающий список «Вид документа» (первый пункт — пустой)
 const optEmpty = document.createElement('option');
@@ -80,27 +82,75 @@ for (const t of DOC_TYPES) {
   fType.appendChild(opt);
 }
 
-// ===== Шаг 1: фото =====
-inputCamera.addEventListener('change', () => handleFile(inputCamera.files[0]));
-inputGallery.addEventListener('change', () => handleFile(inputGallery.files[0]));
+// ===== Шаг 1: фото (можно несколько страниц одного документа) =====
+inputCamera.addEventListener('change', () => handleFiles(inputCamera.files));
+inputGallery.addEventListener('change', () => handleFiles(inputGallery.files));
 
-async function handleFile(file) {
-  if (!file || !file.type.startsWith('image/')) {
-    alert('Это не картинка. Выберите фото.');
+// Добавляем выбранные фото к страницам документа
+async function handleFiles(fileList) {
+  const files = Array.from(fileList || []).filter((f) => f && f.type.startsWith('image/'));
+  if (!files.length) {
+    alert('Это не картинки. Выберите фото.');
     return;
+  }
+  const room = MAX_PAGES - pages.length;
+  if (room <= 0) {
+    alert('Можно не больше ' + MAX_PAGES + ' страниц за раз.');
+    return;
+  }
+  if (files.length > room) {
+    alert('Страниц больше ' + MAX_PAGES + ' — добавлены только первые ' + room + '.');
   }
   try {
-    currentCanvas = await fileToCanvas(file);
+    for (const file of files.slice(0, room)) {
+      pages.push(await fileToCanvas(file));
+    }
   } catch (err) {
     alert('Не удалось открыть фото: ' + err.message);
-    return;
   }
-  previewImg.src = currentCanvas.toDataURL('image/jpeg', 0.85);
-  captureSection.hidden = true; // кнопки съёмки прячем — на экране только фото
+  if (!pages.length) return;
+  captureSection.hidden = true; // кнопки съёмки прячем — на экране страницы
   previewSection.hidden = false;
+  renderPages();
   showPhotoState();
   hideResult();
+  inputCamera.value = ''; // сбрасываем, чтобы можно было выбрать тот же файл снова
+  inputGallery.value = '';
   previewSection.scrollIntoView({ behavior: 'smooth' });
+}
+
+// Рисуем миниатюры страниц: номер в углу и крестик «убрать»
+function renderPages() {
+  pagesGrid.innerHTML = '';
+  pagesGrid.classList.toggle('multi', pages.length > 1);
+  pages.forEach((canvas, i) => {
+    const thumb = document.createElement('div');
+    thumb.className = 'page-thumb';
+    const img = document.createElement('img');
+    img.src = canvas.toDataURL('image/jpeg', 0.85);
+    img.alt = 'Страница ' + (i + 1);
+    const num = document.createElement('span');
+    num.className = 'page-num';
+    num.textContent = String(i + 1);
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'page-del';
+    del.textContent = '✕';
+    del.setAttribute('aria-label', 'Убрать страницу ' + (i + 1));
+    del.addEventListener('click', () => removePage(i));
+    thumb.append(img, num, del);
+    pagesGrid.appendChild(thumb);
+  });
+}
+
+// Убираем страницу; если страниц не осталось — возврат к съёмке
+function removePage(i) {
+  pages.splice(i, 1);
+  if (!pages.length) {
+    resetToCapture();
+    return;
+  }
+  renderPages();
 }
 
 // Читаем файл и уменьшаем до MAX_SIDE — так распознавание заметно быстрее
@@ -125,12 +175,12 @@ function fileToCanvas(file) {
   });
 }
 
-// Сброс к экрану съёмки (кнопка «Другое фото» на странице и в окне карточки)
+// Сброс к экрану съёмки (кнопка «Начать заново»): убираем все страницы
 function resetToCapture() {
-  currentCanvas = null;
+  pages = [];
+  pagesGrid.innerHTML = '';
   captureSection.hidden = false;
   previewSection.hidden = true;
-  recognizeSection.hidden = true;
   hideResult();
   inputCamera.value = '';
   inputGallery.value = '';
@@ -140,10 +190,11 @@ btnRetake.addEventListener('click', resetToCapture);
 
 // ===== Состояния окна превью: фото ↔ распознанный текст =====
 
-// Состояние «снято фото, ещё не распознано»
+// Состояние «фото выбраны, ещё не распознаны»
 function showPhotoState() {
-  previewTitle.textContent = 'Фото';
+  previewTitle.textContent = pages.length > 1 ? 'Фото — ' + pages.length + ' стр.' : 'Фото';
   photoWrap.hidden = false;
+  pagesActions.hidden = false;
   resultText.hidden = true;
   btnRecognize.hidden = false;
   btnContinue.hidden = true;
@@ -153,6 +204,7 @@ function showPhotoState() {
 function showTextState() {
   previewTitle.textContent = 'Распознанный текст';
   photoWrap.hidden = true;
+  pagesActions.hidden = true; // после распознавания добавлять страницы некуда
   resultText.hidden = false;
   btnRecognize.hidden = true;
   btnContinue.hidden = false;
@@ -162,7 +214,7 @@ function showTextState() {
 btnRecognize.addEventListener('click', () => recognize());
 
 async function recognize() {
-  if (!currentCanvas) return;
+  if (!pages.length) return;
   startLoading();
   progressText.hidden = true; // прячем прошлую ошибку, если была
 
@@ -190,11 +242,13 @@ async function aiRecognize() {
   if (!AI_PROXY_URL) {
     throw new Error('AI-прокси ещё не настроен: адрес Worker не прописан в app.js');
   }
-  const image = currentCanvas.toDataURL('image/jpeg', 0.9);
+  // Все страницы одним запросом: ИИ читает их как один документ по порядку.
+  // image (первая страница) — запасной вариант, пока старый воркер не обновлён в Cloudflare
+  const images = pages.map((c) => c.toDataURL('image/jpeg', 0.9));
   const resp = await fetch(AI_PROXY_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ image }),
+    body: JSON.stringify({ images, image: images[0] }),
   });
   const json = await resp.json().catch(() => null);
   if (!resp.ok) {
@@ -256,6 +310,7 @@ function startLoading() {
   btnSpinner.hidden = false;
   btnRecognizeLabel.textContent = 'Идет распознавание';
   scanOverlay.hidden = false;
+  pagesActions.hidden = true; // во время распознавания страницы не добавляем
 }
 
 function stopLoading() {
@@ -264,10 +319,10 @@ function stopLoading() {
   btnSpinner.hidden = true;
   btnRecognizeLabel.textContent = '🔍 Распознать текст';
   scanOverlay.hidden = true;
+  pagesActions.hidden = false;
 }
 
 function hideResult() {
-  resultSection.hidden = true;
   resultText.value = '';
   progressText.hidden = true;
 }
