@@ -7,7 +7,8 @@
 ## Платформа и технологии
 - Статический сайт: HTML + CSS + JavaScript, без сборки и без фреймворков.
 - OCR, движок 1 (локально): Tesseract.js (CDN, работает в браузере, бесплатно).
-- OCR, движок 2 (AI, основной): модель `google/gemini-4-argon` через OpenRouter.
+- OCR, движок 2 (AI, основной): модель `google/gemini-4-argon` через RouterAI
+  (routerai.ru, ключи `sk-on...`).
   Ключ API лежит в секрете Cloudflare Worker (`worker.js` — прокси), не в коде сайта.
 - Один запрос на фото: ИИ возвращает JSON `{text, card}` — весь текст письма
   и заполненную карточку: 5 обязательных полей по `registration.md` (номер

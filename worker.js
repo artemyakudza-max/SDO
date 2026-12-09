@@ -1,4 +1,4 @@
-// Cloudflare Worker: прокси между сайтом-сканером и OpenRouter.
+// Cloudflare Worker: прокси между сайтом-сканером и RouterAI.
 // Задача: спрятать ключ API от посетителей и пересылать фото в AI.
 // Ключ лежит в секрете воркера (OPENROUTER_API_KEY) — в коде его нет.
 //
@@ -10,7 +10,7 @@
 // Пускаем запросы только с нашего сайта на GitHub Pages
 const ALLOWED_ORIGIN = 'https://artemyakudza-max.github.io';
 
-// Модель распознавания на OpenRouter — меняем в одну строчку
+// Модель распознавания на RouterAI — меняем в одну строчку
 const MODEL = 'google/gemini-4-argon';
 
 // Виды документа для поля doc_type — справочник из registration2_dop.docx.
@@ -281,14 +281,12 @@ export default {
       return json({ error: 'Фото слишком большое' }, 413, cors);
     }
 
-    // Запрос к OpenRouter (API совместим с OpenAI chat completions)
-    const orResp = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    // Запрос к RouterAI (API совместим с OpenAI chat completions)
+    const orResp = await fetch('https://routerai.ru/api/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Authorization': 'Bearer ' + key,
         'Content-Type': 'application/json',
-        'HTTP-Referer': ALLOWED_ORIGIN, // OpenRouter просит указывать сайт
-        'X-Title': 'Сканер корреспонденции',
       },
       body: JSON.stringify({
         model: MODEL,
@@ -313,7 +311,7 @@ export default {
       const msg = orJson && orJson.error
         ? (orJson.error.message || JSON.stringify(orJson.error))
         : 'нет ответа';
-      return json({ error: 'OpenRouter: ' + msg }, orResp.status || 502, cors);
+      return json({ error: 'RouterAI: ' + msg }, orResp.status || 502, cors);
     }
 
     return json(orJson, 200, cors);
